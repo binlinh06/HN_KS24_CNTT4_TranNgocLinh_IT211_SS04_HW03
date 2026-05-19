@@ -1,0 +1,75 @@
+Phần 1 – Lý thuyết
+So sánh @PathVariable và @RequestParam
+Tiêu chí	@PathVariable	@RequestParam
+Vị trí trên URL	Nằm trong path URL	Nằm sau dấu ?
+Mục đích	Định danh tài nguyên cụ thể	Lọc, tìm kiếm, phân trang
+Bắt buộc	Thường bắt buộc	Có thể optional
+RESTful	Phù hợp để truy cập resource	Phù hợp cho filter/query
+Ví dụ	/movies/M001	/movies?genre=Sci-Fi
+Tình huống nào dùng gì?
+Tình huống A — Xem chi tiết phim
+
+Request:
+
+GET /api/v1/movies/M001
+
+→ Dùng @PathVariable
+
+Ví dụ:
+
+@PathVariable String movieId
+Vì sao?
+M001 là định danh duy nhất của một resource
+URL đang chỉ trực tiếp tới một movie cụ thể
+
+RESTful chuẩn:
+
+/api/v1/movies/{movieId}
+Tình huống B — Lọc theo thể loại
+
+Request:
+
+GET /api/v1/movies?genre=Sci-Fi
+
+→ Dùng @RequestParam
+
+Ví dụ:
+
+@RequestParam String genre
+Vì sao?
+genre chỉ là điều kiện lọc
+Resource vẫn là collection /movies
+Không phải định danh duy nhất
+Vì sao không nên hoán đổi?
+Sai khi dùng @RequestParam cho ID
+
+Ví dụ:
+
+/api/v1/movies?id=M001
+
+Vẫn chạy được, nhưng:
+
+Không RESTful
+Không biểu diễn rõ resource cụ thể
+URL kém trực quan hơn
+Sai khi dùng @PathVariable cho filter
+
+Ví dụ:
+
+/api/v1/movies/Sci-Fi
+
+Vấn đề:
+
+Không biết đây là movieId hay genre
+Dễ conflict endpoint
+Không đúng ý nghĩa filter/query
+Thiết kế RESTful chuẩn hơn
+Lấy chi tiết resource
+/api/v1/movies/M001
+
+→ Resource cụ thể
+
+Lọc danh sách
+/api/v1/movies?genre=Sci-Fi
+
+→ Query/filter trên collection
